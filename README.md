@@ -190,6 +190,8 @@ Please follow our [Code of Conduct](CODE_OF_CONDUCT.md). Found a security proble
 
 If TaskFlow helped you learn something or you enjoyed contributing, a ⭐ on the repo helps other first-time contributors find it.
 
+<!-- CI automatic trigger test -->
+
 ## License
 
 [MIT](LICENSE) © 2026 KEX-03
