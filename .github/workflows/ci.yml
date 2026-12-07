@@ -52,6 +52,7 @@ jobs:
         env:
           VITE_API_URL: http://localhost:5000/api/v1
 
+
   aws-auth:
     name: Verify AWS OIDC authentication
     runs-on: ubuntu-latest
@@ -61,33 +62,14 @@ jobs:
       id-token: write
       contents: read
     steps:
-       - name: Inspect OIDC claims
-         shell: bash
-         run: |
-          TOKEN=$(curl -sS \
-            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com" \
-            | jq -r '.value')
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ap-south-1
+          role-session-name: TaskFlowGitHubActions
+          allowed-account-ids: '265980493815'
 
-          export OIDC_TOKEN="$TOKEN"
+      - name: Verify AWS identity
+        run: aws sts get-caller-identity
 
-          python3 - <<'PY'
-          import os, json, base64
-
-          token = os.environ["OIDC_TOKEN"]
-          payload = token.split(".")[1]
-          payload += "=" * (-len(payload) % 4)
-          claims = json.loads(base64.urlsafe_b64decode(payload))
-
-          for key in ["iss", "aud", "sub", "repository", "ref",
-                      "repository_id", "repository_owner_id"]:
-              print(f"{key}: {claims.get(key)}")
-          PY
-              with:
-                role-to-assume: ${{ vars.AWS_ROLE_ARN }}
-                aws-region: ap-south-1
-                role-session-name: TaskFlowGitHubActions
-                allowed-account-ids: "265980493815"
-
-            - name: Verify AWS identity
-              run: aws sts get-caller-identity
