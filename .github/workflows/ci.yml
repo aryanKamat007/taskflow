@@ -1,3 +1,4 @@
+
 name: CI
 
 on:
@@ -5,14 +6,11 @@ on:
     branches: [main]
   push:
     branches: [main]
-  # Lets prepare-release.yml start CI on release PRs (PRs opened by a workflow don't trigger it)
   workflow_dispatch:
 
-# The workflow only needs to read the code
 permissions:
   contents: read
 
-# A new push to the same branch cancels the run that's still going
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -35,7 +33,6 @@ jobs:
           cache-dependency-path: server/package-lock.json
       - run: npm ci --prefix server
       - run: npm run lint --prefix server
-      # The release and merge scripts in .github/scripts are linted with the server's config
       - run: npm run lint:scripts
       - run: npm test --prefix server
 
@@ -54,5 +51,24 @@ jobs:
       - run: npm test --prefix client
       - run: npm run build
         env:
-          # Placeholder; the build only needs the variable to be set
           VITE_API_URL: http://localhost:5000/api/v1
+
+  aws-auth:
+    name: Verify AWS OIDC authentication
+    runs-on: ubuntu-latest
+    needs: [test, build]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ap-south-1
+          role-session-name: TaskFlowGitHubActions
+          allowed-account-ids: '265980493815'
+
+      - name: Verify AWS identity
+        run: aws sts get-caller-identity
