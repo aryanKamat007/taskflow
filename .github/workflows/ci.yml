@@ -73,3 +73,7 @@ jobs:
       - name: Verify AWS identity
         run: aws sts get-caller-identity
 
+      - name: Test S3 upload
+        run: |
+          echo "TaskFlow S3 permission test" > /tmp/taskflow-s3-test.txt
+          aws s3 cp /tmp/taskflow-s3-test.txt s3://taskflow-deployment-artifacts-265980493815/test/taskflow-s3-test.txt
