@@ -50,7 +50,7 @@ jobs:
       - run: npm test --prefix client
       - run: npm run build
         env:
-          VITE_API_URL: http://localhost:5000/api/v1
+          VITE_API_URL: /api/v1
 
 
   aws-auth:
