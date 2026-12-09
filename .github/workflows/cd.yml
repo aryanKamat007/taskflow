@@ -9,6 +9,7 @@ on:
 permissions:
   actions: read
   contents: read
+  id-token: write
 
 jobs:
   download-artifact:
@@ -31,3 +32,19 @@ jobs:
         run: |
           ls -lh deployment-package/
           tar -tzf deployment-package/*.tar.gz
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ap-south-1
+          role-session-name: TaskFlowCD
+          allowed-account-ids: "265980493815"
+
+      - name: Verify AWS identity
+        run: aws sts get-caller-identity
+
+      - name: Upload deployment package to S3
+        run: |
+          aws s3 cp deployment-package/*.tar.gz \
+            s3://taskflow-deployment-artifacts-265980493815/releases/${{ github.event.workflow_run.head_sha }}/taskflow.tar.gz
