@@ -52,8 +52,6 @@ jobs:
         env:
           VITE_API_URL: /api/v1
 
-
-
       - name: Create deployment package
         run: |
           tar -czf taskflow-${GITHUB_SHA}.tar.gz \
@@ -61,7 +59,7 @@ jobs:
             --exclude='server/.env*' \
             --exclude='client/node_modules' \
             --exclude='client/.env*' \
-            client/dist server
+            client/dist server scripts/deploy.sh
 
       - name: Upload deployment package
         uses: actions/upload-artifact@v4
@@ -69,5 +67,3 @@ jobs:
           name: taskflow-deployment
           path: taskflow-${{ github.sha }}.tar.gz
           retention-days: 1
-
-
