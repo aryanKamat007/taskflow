@@ -49,6 +49,25 @@ jobs:
           aws s3 cp deployment-package/*.tar.gz \
             s3://taskflow-deployment-artifacts-265980493815/releases/${{ github.event.workflow_run.head_sha }}/taskflow.tar.gz
 
+      - name: Extract frontend build
+        run: |
+          mkdir -p ./frontend-build
+          tar -xzf deployment-package/*.tar.gz -C ./frontend-build
+          echo "Frontend build contents:"
+          ls -lh ./frontend-build/client/dist/
+
+      - name: Upload frontend to S3
+        run: |
+          aws s3 sync ./frontend-build/client/dist/ \
+            s3://taskflow-frontend-265980493815/ \
+            --delete
+
+      - name: Invalidate CloudFront cache
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id E3ITR2ERK8QFDO \
+            --paths "/*"
+
       - name: Prepare remote deployment command
         env:
           DEPLOY_SHA: ${{ github.event.workflow_run.head_sha }}
