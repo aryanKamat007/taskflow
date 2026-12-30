@@ -1,3 +1,4 @@
+
 name: CI
 
 on:
@@ -18,37 +19,62 @@ jobs:
   test:
     name: Server tests
     runs-on: ubuntu-latest
+
     services:
       mongo:
         image: mongo:7
         ports:
           - 27017:27017
+
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: server/package-lock.json
-      - run: npm ci --prefix server
-      - run: npm run lint --prefix server
-      - run: npm run lint:scripts
-      - run: npm test --prefix server
+
+      - name: Install server dependencies
+        run: npm ci --prefix server
+
+      - name: Run server lint
+        run: npm run lint --prefix server
+
+      - name: Lint deployment scripts
+        run: npm run lint:scripts
+
+      - name: Run server tests
+        run: npm test --prefix server
 
   build:
     name: Client build
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: client/package-lock.json
-      - run: npm ci --prefix client
-      - run: npm run lint --prefix client
-      - run: npm test --prefix client
-      - run: npm run build
+
+      - name: Install client dependencies
+        run: npm ci --prefix client
+
+      - name: Run client lint
+        run: npm run lint --prefix client
+
+      - name: Run client tests
+        run: npm test --prefix client
+
+      - name: Build client
+        run: npm run build --prefix client
         env:
           VITE_API_URL: /api/v1
 
@@ -72,6 +98,7 @@ jobs:
     name: Build and push backend to ECR
     runs-on: ubuntu-latest
     needs: [test, build]
+
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
     permissions:

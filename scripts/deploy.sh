@@ -3,9 +3,7 @@
 set -Eeuo pipefail
 
 # Usage: deploy.sh <package-directory> <commit-sha>
-
-PACKAGE_DIR="${1:?Package directory is required}"
-COMMIT_SHA="${2:?Commit SHA is required}"
+COMMIT_SHA="${1:?Commit SHA is required}"
 
 if [[ ! "$COMMIT_SHA" =~ ^[a-fA-F0-9]{40}$ ]]; then
     echo "ERROR: Invalid Commit SHA"
