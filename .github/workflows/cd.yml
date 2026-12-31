@@ -1,4 +1,3 @@
-
 name: CD
 
 on:
@@ -48,8 +47,10 @@ jobs:
             exit 1
           fi
 
-          tar -tzf "${FILES[0]}" | grep -qx 'client/dist/index.html'
-          tar -tzf "${FILES[0]}" | grep -qx 'scripts/deploy.sh'
+          tar -tzf "${FILES[0]}" > archive-contents.txt
+
+          grep -Fx 'client/dist/index.html' archive-contents.txt > /dev/null
+          grep -Fx 'scripts/deploy.sh' archive-contents.txt > /dev/null
 
           echo "Artifact verified for commit: $DEPLOY_SHA"
 
